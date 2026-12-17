@@ -1,6 +1,8 @@
 import json
 import re
 import unicodedata
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 try:
@@ -23,11 +25,43 @@ def slugify(text: str) -> str:
 
 
 def clean_text(raw: str) -> str:
-    # Une palabras cortadas por guion al final de línea y limpia saltos excesivos
     text = re.sub(r"(\w)-\n(\w)", r"\1\2", raw)
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()
+
+
+def fetch_author_from_openlibrary(title: str) -> str:
+    query = urllib.parse.urlencode({"title": title, "limit": 1})
+    url = f"https://openlibrary.org/search.json?{query}"
+    req = urllib.request.Request(url, headers={"User-Agent": "libros-txt-vol1/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            docs = data.get("docs") or []
+            if docs and docs[0].get("author_name"):
+                return ", ".join(docs[0]["author_name"][:2])
+    except Exception:
+        pass
+    return "Desconocido"
+
+
+def detect_author(reader: PdfReader, title: str) -> str:
+    meta = reader.metadata
+    pdf_author = (getattr(meta, "author", None) or "").strip() if meta else ""
+    if pdf_author and pdf_author.lower() not in {"unknown", "desconocido", "anonimo", "anónimo"}:
+        return pdf_author
+    return fetch_author_from_openlibrary(title)
+
+
+def load_existing_catalog() -> dict:
+    if not INDEX_PATH.exists():
+        return {}
+    try:
+        items = json.loads(INDEX_PATH.read_text(encoding="utf-8"))
+        return {item["id"]: item for item in items if isinstance(item, dict) and "id" in item}
+    except Exception:
+        return {}
 
 
 def main():
@@ -39,7 +73,8 @@ def main():
         print(f"No se encontraron PDFs en {PDF_DIR}")
         return
 
-    catalog = []
+    catalog_by_id = load_existing_catalog()
+    processed = 0
 
     for pdf_path in pdf_files:
         title = pdf_path.stem.replace("_", " ").replace("-", " ").strip()
@@ -52,12 +87,17 @@ def main():
         pages_text = [page.extract_text() or "" for page in reader.pages]
         full_text = clean_text("\n\n".join(pages_text))
 
-        txt_path.write_text(full_text, encoding="utf-8")
+        if not full_text:
+            print(f"  [OMITIDO] No se extrajo texto de {pdf_path.name} (puede ser un PDF escaneado). No se borró.")
+            continue
 
-        catalog.append({
+        txt_path.write_text(full_text, encoding="utf-8")
+        author = detect_author(reader, title)
+
+        catalog_by_id[slug] = {
             "id": slug,
             "title": title,
-            "author": "Por definir",
+            "author": author,
             "category": "General",
             "language": "es",
             "url": f"{BASE_URL}/books/{txt_filename}",
@@ -65,13 +105,18 @@ def main():
             "words": len(full_text.split()),
             "chars": len(full_text),
             "size_kb": round(txt_path.stat().st_size / 1024, 1),
-        })
+        }
 
+        pdf_path.unlink()
+        processed += 1
+        print(f"  Autor detectado: {author} | PDF original eliminado.")
+
+    catalog = sorted(catalog_by_id.values(), key=lambda x: x["title"].lower())
     INDEX_PATH.write_text(
         json.dumps(catalog, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-    print(f"\nListo: {len(catalog)} libro(s) procesados e índice guardado en {INDEX_PATH}")
+    print(f"\nListo: {processed} libro(s) nuevo(s) procesados. Total en catálogo: {len(catalog)}")
 
 
 if __name__ == "__main__":
