@@ -88,7 +88,10 @@ def main():
         full_text = clean_text("\n\n".join(pages_text))
 
         if not full_text:
-            print(f"  [OMITIDO] No se extrajo texto de {pdf_path.name} (puede ser un PDF escaneado). No se borró.")
+            print(
+                f"  [OMITIDO] No se extrajo texto de {pdf_path.name} "
+                "(puede ser un PDF escaneado). No se borró."
+            )
             continue
 
         txt_path.write_text(full_text, encoding="utf-8")
