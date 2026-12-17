@@ -1,0 +1,4 @@
+pdfs_raw/
+__pycache__/
+.venv/
+.DS_Store
