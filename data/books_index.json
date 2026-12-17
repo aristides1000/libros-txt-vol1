@@ -1,5 +1,17 @@
 [
   {
+    "id": "huasipungo--jorge-icaza",
+    "title": "Huasipungo",
+    "author": "Jorge Icaza",
+    "category": "General",
+    "language": "es",
+    "url": "https://aristides1000.github.io/libros-txt-vol1/books/huasipungo--jorge-icaza.txt",
+    "path": "books/huasipungo--jorge-icaza.txt",
+    "words": 54133,
+    "chars": 322861,
+    "size_kb": 330.3
+  },
+  {
     "id": "loving-what-is",
     "title": "Loving What Is",
     "author": "Byron Katie",

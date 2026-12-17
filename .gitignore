@@ -1,4 +1,7 @@
 pdfs_raw/
+chunks_raw/
+chunks_edited/
 __pycache__/
 .venv/
 .DS_Store
+.env

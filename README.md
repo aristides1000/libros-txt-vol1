@@ -4,12 +4,12 @@ Repositorio estático (CDN) de libros convertidos a texto plano (`.txt`) y catá
 
 ## Links de acceso
 
-* **Aplicación principal:** https://aristides1000.github.io/texto-a-voz-online-gratis/
-* **Repositorio de la app:** https://github.com/aristides1000/texto-a-voz-online-gratis
-* **Catálogo JSON en vivo:** https://aristides1000.github.io/libros-txt-vol1/data/books_index.json
-* **URL base de libros (`.txt`):** https://aristides1000.github.io/libros-txt-vol1/books/
-* **Ejemplo (Loving What Is):** https://aristides1000.github.io/libros-txt-vol1/books/loving-what-is.txt
-* **Repositorio en GitHub:** https://github.com/aristides1000/libros-txt-vol1
+- **Aplicación principal:** https://aristides1000.github.io/texto-a-voz-online-gratis/
+- **Repositorio de la app:** https://github.com/aristides1000/texto-a-voz-online-gratis
+- **Catálogo JSON en vivo:** https://aristides1000.github.io/libros-txt-vol1/data/books_index.json
+- **URL base de libros (`.txt`):** https://aristides1000.github.io/libros-txt-vol1/books/
+- **Ejemplo (Loving What Is):** https://aristides1000.github.io/libros-txt-vol1/books/loving-what-is.txt
+- **Repositorio en GitHub:** https://github.com/aristides1000/libros-txt-vol1
 
 ## Estructura del repositorio
 
@@ -25,10 +25,23 @@ libros-txt-vol1/
 └── README.md
 ```
 
+## Convención de nombres para los PDFs
+
+Para distinguir varios libros con el mismo título (por ejemplo, distintas obras o ediciones de *Huasipungo*), usa **doble guion (`--`)** como separador en el nombre del archivo PDF dentro de `pdfs_raw/`:
+
+- **Caso normal (título + autor):**
+  `Huasipungo -- Jorge Icaza.pdf`
+- **Si hay varias ediciones del mismo autor (título + autor + año):**
+  `Huasipungo (Estudio Literario) -- Liliana Ramirez -- 2001.pdf`
+  `Huasipungo (Estudio Literario) -- Liliana Ramirez -- 2003.pdf`
+- **Si no conoces el autor (sigue funcionando igual que antes):**
+  `Loving What Is.pdf`
+
+El doble guion (`--`) evita confusiones si un título o apellido lleva un guion normal. Además, al usar este formato, `scripts/convert_pdfs.py` ya no depende de que los metadatos del PDF vengan bien escritos ni de lo que devuelva Open Library.
+
 ## Cómo agregar nuevos libros
 
-1. **Coloca los archivos `.pdf`** dentro de la carpeta `pdfs_raw/`.
-   *(Procura nombrar cada archivo con el título del libro, por ejemplo: `Loving-What-Is.pdf`).*
+1. **Coloca los archivos `.pdf`** dentro de la carpeta `pdfs_raw/` siguiendo la convención de nombres anterior (por ejemplo: `Huasipungo -- Jorge Icaza.pdf`).
 
 2. **Activa el entorno virtual de Python** (en la raíz del proyecto):
    ```bash
@@ -41,10 +54,10 @@ libros-txt-vol1/
    python3 scripts/convert_pdfs.py
    ```
    El script automáticamente:
-   * Extrae y limpia el texto del PDF hacia `books/<slug>.txt`.
-   * Detecta el autor leyendo los metadatos del PDF o consultando Open Library.
-   * Actualiza `data/books_index.json` conservando los libros que ya estaban registrados.
-   * Elimina el PDF original de `pdfs_raw/` una vez verificada la conversión.
+   - Extrae y limpia el texto del PDF hacia `books/<slug>.txt` (usando `titulo--autor` y `--año` si se incluyeron).
+   - Toma el autor (y el año opcional) del nombre del archivo; si se omite el autor, intenta detectarlo leyendo los metadatos del PDF o consultando Open Library.
+   - Actualiza `data/books_index.json` conservando los libros que ya estaban registrados.
+   - Elimina el PDF original de `pdfs_raw/` una vez verificada la conversión.
 
 4. **Sal del entorno virtual** (opcional):
    ```bash
@@ -72,7 +85,7 @@ GitHub Pages sirve los archivos estáticos directamente desde la rama `main` (`/
     "author": "Byron Katie",
     "category": "General",
     "language": "es",
-    "url": "https://aristides1000.github.io/libros-txt-vol1/books/loving-what-is.txt",
+    "url": "[https://aristides1000.github.io/libros-txt-vol1/books/loving-what-is.txt](https://aristides1000.github.io/libros-txt-vol1/books/loving-what-is.txt)",
     "path": "books/loving-what-is.txt",
     "words": 87601,
     "chars": 510079,
