@@ -73,5 +73,18 @@
     "words": 88165,
     "chars": 514378,
     "size_kb": 516.0
+  },
+  {
+    "id": "tubes--andrew-blum--2012",
+    "title": "Tubes",
+    "author": "Andrew Blum",
+    "category": "General",
+    "language": "es",
+    "url": "https://aristides1000.github.io/libros-txt-vol1/books/tubes--andrew-blum--2012.txt",
+    "path": "books/tubes--andrew-blum--2012.txt",
+    "words": 91235,
+    "chars": 550776,
+    "size_kb": 551.4,
+    "year": "2012"
   }
 ]
