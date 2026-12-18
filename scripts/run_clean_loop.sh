@@ -19,10 +19,39 @@ MODEL="${2:-gemini-3.5-flash-lite}"
 DELAY="${3:-12}"
 RETRY_WAIT="${4:-60}"
 
+# Configuración de OCR (puedes desactivarlo con: RUN_OCR=0 scripts/run_clean_loop.sh)
+RUN_OCR="${RUN_OCR:-1}"
+OCR_LANG="${OCR_LANG:-spa}"
+
 PDF_DIR="pdfs_raw"
 mkdir -p "$PDF_DIR" "chunks_raw" "chunks_edited"
 
-# Paso 1: Si hay libros compatibles en pdfs_raw/, extraerlos y dividirlos en chunks_raw/<slug>/
+# Paso 1: Aplicar OCR forzado a los PDFs en pdfs_raw/ y reemplazar el original
+if [ "$RUN_OCR" = "1" ]; then
+  mapfile -d '' PDF_FILES < <(find "$PDF_DIR" -maxdepth 1 -type f -iname '*.pdf' -print0 | sort -z)
+  if [ "${#PDF_FILES[@]}" -gt 0 ]; then
+    if ! command -v ocrmypdf >/dev/null 2>&1; then
+      echo "[ERROR] No se encontró 'ocrmypdf'. Instálalo con: sudo apt install -y ocrmypdf tesseract-ocr tesseract-ocr-spa"
+      exit 1
+    fi
+
+    echo "=== [1/5] Aplicando OCR forzado (${OCR_LANG}) a ${#PDF_FILES[@]} PDF(s) en ${PDF_DIR}/... ==="
+    for pdf in "${PDF_FILES[@]}"; do
+      tmp_pdf="${pdf}.ocr.tmp.pdf"
+      echo "  -> OCR: $(basename "$pdf")"
+      if ocrmypdf --force-ocr -l "$OCR_LANG" --clean --deskew "$pdf" "$tmp_pdf"; then
+        mv -f "$tmp_pdf" "$pdf"
+        echo "     [OK] Original reemplazado por la versión con OCR limpio."
+      else
+        rm -f "$tmp_pdf"
+        echo "[ERROR] Falló ocrmypdf en: $(basename "$pdf"). Se conserva el original."
+        exit 1
+      fi
+    done
+  fi
+fi
+
+# Paso 2: Si hay libros compatibles en pdfs_raw/, extraerlos y dividirlos en chunks_raw/<slug>/
 RAW_BOOK_COUNT=$(find "$PDF_DIR" -maxdepth 1 -type f \( \
   -iname '*.pdf' -o -iname '*.epub' -o -iname '*.txt' -o -iname '*.md' \
   -o -iname '*.html' -o -iname '*.htm' -o -iname '*.xhtml' \
@@ -31,14 +60,14 @@ RAW_BOOK_COUNT=$(find "$PDF_DIR" -maxdepth 1 -type f \( \
 \) | wc -l)
 
 if [ "$RAW_BOOK_COUNT" -gt 0 ]; then
-  echo "=== [1/4] Detectado(s) ${RAW_BOOK_COUNT} libro(s) en ${PDF_DIR}/. Ejecutando convert_pdfs.py... ==="
+  echo "=== [2/5] Detectado(s) ${RAW_BOOK_COUNT} libro(s) en ${PDF_DIR}/. Ejecutando convert_pdfs.py... ==="
   if ! "$PYTHON_BIN" scripts/convert_pdfs.py; then
     echo "[ERROR] Falló scripts/convert_pdfs.py."
     exit 1
   fi
 fi
 
-# Paso 2: Determinar qué slug(s) procesar
+# Paso 3: Determinar qué slug(s) procesar
 SLUGS=()
 if [ -n "$TARGET_SLUG" ]; then
   if [ ! -d "chunks_raw/${TARGET_SLUG}" ]; then
@@ -91,7 +120,7 @@ process_slug() {
   mkdir -p "$edited_dir"
 
   echo ""
-  echo "=== [2/4] Iniciando limpieza IA para '${slug}' | modelo=${MODEL} | delay=${DELAY}s | reintento=${RETRY_WAIT}s ==="
+  echo "=== [3/5] Iniciando limpieza IA para '${slug}' | modelo=${MODEL} | delay=${DELAY}s | reintento=${RETRY_WAIT}s ==="
   echo "Presiona Ctrl+C para detenerlo en cualquier momento."
 
   while true; do
@@ -126,10 +155,10 @@ process_slug() {
   done
 
   echo ""
-  echo "=== [3/4] Verificando integridad local (sin API)... ==="
+  echo "=== [4/5] Verificando integridad local (sin API)... ==="
   if "$PYTHON_BIN" scripts/verify_chunks.py "$slug"; then
     echo ""
-    echo "=== [4/4] Verificación OK. Uniendo libro y publicando... ==="
+    echo "=== [5/5] Verificación OK. Uniendo libro y publicando... ==="
     if "$PYTHON_BIN" scripts/merge_chunks.py "$slug"; then
       finalize_and_push "$slug"
     else
