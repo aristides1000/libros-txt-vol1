@@ -13,6 +13,19 @@
     "year": "1945"
   },
   {
+    "id": "el-amor-de-tu-vida--enriqueta-olivari--2016",
+    "title": "El amor de tu vida",
+    "author": "Enriqueta Olivari",
+    "category": "General",
+    "language": "es",
+    "url": "https://aristides1000.github.io/libros-txt-vol1/books/el-amor-de-tu-vida--enriqueta-olivari--2016.txt",
+    "path": "books/el-amor-de-tu-vida--enriqueta-olivari--2016.txt",
+    "words": 45856,
+    "chars": 266791,
+    "size_kb": 265.7,
+    "year": "2016"
+  },
+  {
     "id": "huasipungo--jorge-icaza",
     "title": "Huasipungo",
     "author": "Jorge Icaza",
