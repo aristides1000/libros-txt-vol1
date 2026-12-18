@@ -22,10 +22,16 @@ RETRY_WAIT="${4:-60}"
 PDF_DIR="pdfs_raw"
 mkdir -p "$PDF_DIR" "chunks_raw" "chunks_edited"
 
-# Paso 1: Si hay PDFs en pdfs_raw/, extraerlos y dividirlos en chunks_raw/<slug>/
-PDF_COUNT=$(find "$PDF_DIR" -maxdepth 1 -type f -iname '*.pdf' | wc -l)
-if [ "$PDF_COUNT" -gt 0 ]; then
-  echo "=== [1/4] Detectado(s) ${PDF_COUNT} PDF(s) en ${PDF_DIR}/. Ejecutando convert_pdfs.py... ==="
+# Paso 1: Si hay libros compatibles en pdfs_raw/, extraerlos y dividirlos en chunks_raw/<slug>/
+RAW_BOOK_COUNT=$(find "$PDF_DIR" -maxdepth 1 -type f \( \
+  -iname '*.pdf' -o -iname '*.epub' -o -iname '*.txt' -o -iname '*.md' \
+  -o -iname '*.html' -o -iname '*.htm' -o -iname '*.xhtml' \
+  -o -iname '*.docx' -o -iname '*.fb2' -o -iname '*.rtf' \
+  -o -iname '*.mobi' -o -iname '*.azw3' \
+\) | wc -l)
+
+if [ "$RAW_BOOK_COUNT" -gt 0 ]; then
+  echo "=== [1/4] Detectado(s) ${RAW_BOOK_COUNT} libro(s) en ${PDF_DIR}/. Ejecutando convert_pdfs.py... ==="
   if ! "$PYTHON_BIN" scripts/convert_pdfs.py; then
     echo "[ERROR] Falló scripts/convert_pdfs.py."
     exit 1
@@ -47,7 +53,7 @@ else
 fi
 
 if [ "${#SLUGS[@]}" -eq 0 ]; then
-  echo "[AVISO] No hay PDFs en ${PDF_DIR}/ ni libros pendientes en chunks_raw/."
+  echo "[AVISO] No hay libros compatibles en ${PDF_DIR}/ ni libros pendientes en chunks_raw/."
   exit 0
 fi
 
