@@ -39,6 +39,18 @@
     "year": "2016"
   },
   {
+    "id": "george-orwell-1984--2013",
+    "title": "George Orwell 1984",
+    "author": "2013",
+    "category": "General",
+    "language": "es",
+    "url": "https://aristides1000.github.io/libros-txt-vol1/books/george-orwell-1984--2013.txt",
+    "path": "books/george-orwell-1984--2013.txt",
+    "words": 108224,
+    "chars": 639768,
+    "size_kb": 642.2
+  },
+  {
     "id": "huasipungo--jorge-icaza",
     "title": "Huasipungo",
     "author": "Jorge Icaza",
