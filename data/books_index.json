@@ -1,5 +1,18 @@
 [
   {
+    "id": "animal-farm--george-orwell--1945",
+    "title": "Animal Farm",
+    "author": "George Orwell",
+    "category": "General",
+    "language": "es",
+    "url": "https://aristides1000.github.io/libros-txt-vol1/books/animal-farm--george-orwell--1945.txt",
+    "path": "books/animal-farm--george-orwell--1945.txt",
+    "words": 28894,
+    "chars": 171600,
+    "size_kb": 172.1,
+    "year": "1945"
+  },
+  {
     "id": "huasipungo--jorge-icaza",
     "title": "Huasipungo",
     "author": "Jorge Icaza",
