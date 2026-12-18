@@ -53,7 +53,7 @@ def best_window_similarity(needle: list[str], haystack: list[str]) -> float:
 
 def verify_book(
     slug: str,
-    min_ratio: float = 0.78,
+    min_ratio: float = 0.88,
     max_ratio: float = 1.15,
     edge_words: int = 30,
     min_edge_sim: float = 0.45,
