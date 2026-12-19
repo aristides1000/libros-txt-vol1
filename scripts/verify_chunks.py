@@ -53,8 +53,8 @@ def best_window_similarity(needle: list[str], haystack: list[str]) -> float:
 
 def verify_book(
     slug: str,
-    min_ratio: float = 0.88,
-    max_ratio: float = 1.15,
+    min_ratio: float = 0.90,
+    max_ratio: float = 1.08,
     edge_words: int = 30,
     min_edge_sim: float = 0.45,
 ) -> int:
@@ -152,8 +152,8 @@ def main() -> None:
         description="Verifica localmente chunks_raw/<slug>/ contra chunks_edited/<slug>/ sin usar la API."
     )
     parser.add_argument("slug", help="Slug del libro (ej: huasipungo--jorge-icaza).")
-    parser.add_argument("--min-ratio", type=float, default=0.78, help="Proporción mínima de longitud (por defecto 0.78).")
-    parser.add_argument("--max-ratio", type=float, default=1.15, help="Proporción máxima de longitud (por defecto 1.15).")
+    parser.add_argument("--min-ratio", type=float, default=0.90, help="Proporción mínima de longitud (por defecto 0.90).")
+    parser.add_argument("--max-ratio", type=float, default=1.08, help="Proporción máxima de longitud (por defecto 1.08).")
     parser.add_argument("--edge-words", type=int, default=30, help="Palabras a comparar al inicio y final.")
     parser.add_argument("--min-edge-sim", type=float, default=0.45, help="Similitud mínima en inicio/final (0.0 a 1.0).")
     args = parser.parse_args()

@@ -50,7 +50,7 @@ def clean_chunk(
 ) -> str:
     config = types.GenerateContentConfig(
         system_instruction=SYSTEM_INSTRUCTION,
-        temperature=0.1,
+        temperature=0.0,
     )
 
     for attempt in range(1, max_retries + 1):
@@ -60,6 +60,10 @@ def clean_chunk(
                 contents=raw_text,
                 config=config,
             )
+            if response.candidates:
+                reason = str(response.candidates[0].finish_reason)
+                if "MAX_TOKENS" in reason or "LENGTH" in reason:
+                    raise RuntimeError(f"La respuesta se truncó por límite de tokens ({reason}).")
             cleaned = (response.text or "").strip()
             if not cleaned:
                 raise RuntimeError("La API devolvió una respuesta vacía.")
