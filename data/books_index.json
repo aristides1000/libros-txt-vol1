@@ -1,18 +1,5 @@
 [
   {
-    "id": "las-48-leyes-del-poder--robert-greene--1998",
-    "title": "Las 48 leyes del poder",
-    "author": "Robert Greene",
-    "category": "General",
-    "language": "es",
-    "url": "https://aristides1000.github.io/libros-txt-vol1/books/las-48-leyes-del-poder--robert-greene--1998.txt",
-    "path": "books/las-48-leyes-del-poder--robert-greene--1998.txt",
-    "words": 245794,
-    "chars": 1458838,
-    "size_kb": 1455.0,
-    "year": "1998"
-  },
-  {
     "id": "animal-farm--george-orwell--1945",
     "title": "Animal Farm",
     "author": "George Orwell",
@@ -52,6 +39,19 @@
     "year": "2016"
   },
   {
+    "id": "escape-from-camp-14--blaine-harden--2012",
+    "title": "Escape from Camp 14",
+    "author": "Blaine Harden",
+    "category": "General",
+    "language": "es",
+    "url": "https://aristides1000.github.io/libros-txt-vol1/books/escape-from-camp-14--blaine-harden--2012.txt",
+    "path": "books/escape-from-camp-14--blaine-harden--2012.txt",
+    "words": 63286,
+    "chars": 375396,
+    "size_kb": 375.1,
+    "year": "2012"
+  },
+  {
     "id": "george-orwell-1984--2013",
     "title": "George Orwell 1984",
     "author": "2013",
@@ -87,6 +87,19 @@
     "words": 53755,
     "chars": 321071,
     "size_kb": 328.4
+  },
+  {
+    "id": "las-48-leyes-del-poder--robert-greene--1998",
+    "title": "Las 48 leyes del poder",
+    "author": "Robert Greene",
+    "category": "General",
+    "language": "es",
+    "url": "https://aristides1000.github.io/libros-txt-vol1/books/las-48-leyes-del-poder--robert-greene--1998.txt",
+    "path": "books/las-48-leyes-del-poder--robert-greene--1998.txt",
+    "words": 245794,
+    "chars": 1458838,
+    "size_kb": 1455.0,
+    "year": "1998"
   },
   {
     "id": "loving-what-is",
