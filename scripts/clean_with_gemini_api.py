@@ -9,12 +9,40 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import errors, types
 
+try:
+    from langdetect import DetectorFactory, LangDetectException, detect_langs
+    DetectorFactory.seed = 0
+    HAS_LANGDETECT = True
+except ImportError:
+    HAS_LANGDETECT = False
+
 ROOT = Path(__file__).resolve().parent.parent
 CHUNKS_RAW_DIR = ROOT / "chunks_raw"
 CHUNKS_EDITED_DIR = ROOT / "chunks_edited"
 ENV_PATH = ROOT / ".env"
 
 PART_PATTERN = re.compile(r"^parte_(\d+).*\.txt$", re.IGNORECASE)
+LANG_META_FILENAME = ".source_lang"
+
+LANG_NAMES_ES = {
+    "en": "inglés",
+    "fr": "francés",
+    "pt": "portugués",
+    "it": "italiano",
+    "de": "alemán",
+    "ca": "catalán",
+    "gl": "gallego",
+    "nl": "neerlandés",
+    "ru": "ruso",
+    "ja": "japonés",
+    "zh-cn": "chino",
+    "zh-tw": "chino",
+    "ko": "coreano",
+    "ar": "árabe",
+    "pl": "polaco",
+    "ro": "rumano",
+    "sv": "sueco",
+}
 
 SYSTEM_INSTRUCTION = """Actúa como un editor experto en limpieza y corrección de textos extraídos de PDF/OCR para lectura en voz alta (text-to-speech). Procesa el texto aplicando exactamente estos pasos:
 
@@ -30,6 +58,26 @@ Reglas estrictas:
 - Devuelve ÚNICAMENTE el texto corregido, sin saludos, explicaciones, comentarios ni bloques de código markdown."""
 
 
+def build_system_instruction(source_lang: str) -> str:
+    lang = (source_lang or "es").strip().lower()
+    if lang.startswith("es"):
+        return SYSTEM_INSTRUCTION
+
+    lang_label = LANG_NAMES_ES.get(lang, f"idioma ({lang})")
+    return f"""Actúa como un traductor literario y editor experto en limpieza de textos extraídos de PDF/OCR para lectura en voz alta (text-to-speech). El texto original está en {lang_label}. Procesa el fragmento aplicando exactamente estos pasos:
+
+1. Saltos de línea y fluidez: Une las líneas cortadas a mitad de una oración o palabra para que cada párrafo quede continuo y natural. Conserva los saltos de párrafo solo cuando realmente termina una idea.
+2. Limpieza de OCR: Corrige errores evidentes de escaneo o ePub (letras confundidas, palabras pegadas o partidas, ruido visual, símbolos como "<<", números de página aislados y encabezados repetitivos).
+3. Traducción fiel al español neutro: Traduce todo el contenido del {lang_label} al español natural, claro y fluido, pensado para escucharse en voz alta. Mantén consistencia en nombres propios, lugares, títulos y términos técnicos o históricos.
+4. Pies de página y notas: NO elimines las notas ni la sección de "Notas". Límpialas y tradúcelas también al español.
+5. Coherencia narrativa: Asegura que la sintaxis, puntuación y signos de interrogación/exclamación (¿?, ¡!) sean correctos en español.
+
+Reglas estrictas:
+- No resumas, no omitas párrafos del cuerpo principal ni notas, y no inventes contenido ni notas del traductor.
+- Si alguna frase o término ya está en español o es un nombre propio, consérvalo con naturalidad.
+- Devuelve ÚNICAMENTE el texto traducido y corregido al español, sin saludos, explicaciones, comentarios ni bloques de código markdown."""
+
+
 def get_part_files(raw_dir: Path) -> list[tuple[int, Path]]:
     found: list[tuple[int, Path]] = []
     for p in raw_dir.iterdir():
@@ -41,15 +89,75 @@ def get_part_files(raw_dir: Path) -> list[tuple[int, Path]]:
     return sorted(found, key=lambda item: item[0])
 
 
+def detect_book_language(parts: list[tuple[int, Path]], sample_chars: int = 4500) -> str:
+    """Detecta el idioma principal del libro tomando muestras de inicio, mitad y final."""
+    if not HAS_LANGDETECT:
+        print("[AVISO] 'langdetect' no está instalado. Se asumirá español ('es').")
+        print("        Instálalo con: pip install langdetect")
+        return "es"
+
+    if not parts:
+        return "es"
+
+    indices = sorted({0, len(parts) // 2, len(parts) - 1})
+    per_part = max(500, sample_chars // len(indices))
+    chunks: list[str] = []
+
+    for idx in indices:
+        _, path = parts[idx]
+        text = path.read_text(encoding="utf-8", errors="ignore").strip()
+        if not text:
+            continue
+        if len(text) > per_part:
+            start = max(0, (len(text) - per_part) // 2)
+            chunks.append(text[start : start + per_part])
+        else:
+            chunks.append(text)
+
+    combined = "\n\n".join(chunks).strip()
+    if len(combined) < 40:
+        return "es"
+
+    try:
+        candidates = detect_langs(combined)
+        if candidates:
+            top = candidates[0]
+            lang = top.lang.lower()
+            print(f"[IDIOMA] Detectado localmente: '{lang}' (confianza {top.prob * 100:.1f}%)")
+            return lang
+    except LangDetectException:
+        pass
+
+    print("[AVISO] No se pudo determinar el idioma con certeza; se usará 'es'.")
+    return "es"
+
+
+def resolve_source_lang(parts: list[tuple[int, Path]], requested: str, edited_dir: Path) -> str:
+    req = (requested or "auto").strip().lower()
+    if req != "auto":
+        print(f"[IDIOMA] Idioma origen forzado manualmente: '{req}'")
+        return req
+
+    meta_path = edited_dir / LANG_META_FILENAME
+    if meta_path.is_file():
+        saved = meta_path.read_text(encoding="utf-8").strip().lower()
+        if saved:
+            print(f"[IDIOMA] Reutilizando idioma guardado en {meta_path.name}: '{saved}'")
+            return saved
+
+    return detect_book_language(parts)
+
+
 def clean_chunk(
     client: genai.Client,
     model: str,
     raw_text: str,
+    system_instruction: str,
     max_retries: int = 3,
     base_backoff: float = 20.0,
 ) -> str:
     config = types.GenerateContentConfig(
-        system_instruction=SYSTEM_INSTRUCTION,
+        system_instruction=system_instruction,
         temperature=0.0,
     )
 
@@ -92,6 +200,7 @@ def process_book(
     model: str,
     delay: float,
     force: bool = False,
+    source_lang: str = "auto",
 ) -> None:
     raw_dir = CHUNKS_RAW_DIR / slug
     if not raw_dir.is_dir():
@@ -106,6 +215,11 @@ def process_book(
     edited_dir = CHUNKS_EDITED_DIR / slug
     edited_dir.mkdir(parents=True, exist_ok=True)
 
+    detected_lang = resolve_source_lang(parts, source_lang, edited_dir)
+    (edited_dir / LANG_META_FILENAME).write_text(detected_lang + "\n", encoding="utf-8")
+    is_translation = not detected_lang.startswith("es")
+    system_instruction = build_system_instruction(detected_lang)
+
     pending = [
         (num, path, edited_dir / f"parte_{num:03d}.txt")
         for num, path in parts
@@ -116,7 +230,8 @@ def process_book(
         print(f"[AL DÍA] {slug}: todas las {len(parts)} partes ya están en chunks_edited/{slug}/")
         return
 
-    print(f"[INICIO] {slug}: {len(pending)} pendiente(s) de {len(parts)} totales | modelo={model} | pausa={delay}s")
+    mode_label = f"traducción {detected_lang} -> es + limpieza" if is_translation else "limpieza OCR (es)"
+    print(f"[INICIO] {slug}: {len(pending)} pendiente(s) de {len(parts)} totales | modo={mode_label} | modelo={model} | pausa={delay}s")
 
     for idx, (num, raw_path, out_path) in enumerate(pending, start=1):
         raw_text = raw_path.read_text(encoding="utf-8").strip()
@@ -126,7 +241,7 @@ def process_book(
 
         print(f"  [{idx}/{len(pending)}] Procesando {raw_path.name} -> {out_path.name} ...", end=" ", flush=True)
         try:
-            cleaned = clean_chunk(client, model, raw_text)
+            cleaned = clean_chunk(client, model, raw_text, system_instruction=system_instruction)
         except RuntimeError as exc:
             print(f"\n[DETENIDO] {exc}")
             print("           El progreso anterior ya quedó guardado.")
@@ -149,7 +264,7 @@ def main() -> None:
     load_dotenv(dotenv_path=ENV_PATH)
 
     parser = argparse.ArgumentParser(
-        description="Limpia fragmentos OCR en chunks_raw/<slug>/ usando la API de Gemini y los guarda en chunks_edited/<slug>/."
+        description="Limpia (y traduce al español si es otro idioma) fragmentos OCR en chunks_raw/<slug>/ usando Gemini."
     )
     parser.add_argument(
         "slug",
@@ -166,6 +281,11 @@ def main() -> None:
         type=float,
         default=float(os.getenv("GEMINI_DELAY_SECONDS", "6")),
         help="Pausa en segundos entre peticiones para respetar el límite por minuto.",
+    )
+    parser.add_argument(
+        "--source-lang",
+        default=os.getenv("SOURCE_LANG", "auto"),
+        help="Idioma origen ('auto' para detección local con langdetect, o código como 'es', 'en', 'fr', 'pt').",
     )
     parser.add_argument(
         "--force",
@@ -193,7 +313,14 @@ def main() -> None:
 
     client = genai.Client(api_key=api_key)
     for slug in slugs:
-        process_book(client, slug, model=args.model, delay=args.delay, force=args.force)
+        process_book(
+            client,
+            slug,
+            model=args.model,
+            delay=args.delay,
+            force=args.force,
+            source_lang=args.source_lang,
+        )
 
 
 if __name__ == "__main__":

@@ -10,6 +10,7 @@ CHUNKS_EDITED_DIR = ROOT / "chunks_edited"
 
 PART_PATTERN = re.compile(r"^parte_(\d+).*\.txt$", re.IGNORECASE)
 WORD_PATTERN = re.compile(r"[a-zA-Z0-9áéíóúüñÁÉÍÓÚÜÑ]+")
+LANG_META_FILENAME = ".source_lang"
 
 
 def get_part_map(folder: Path) -> dict[int, Path]:
@@ -53,10 +54,11 @@ def best_window_similarity(needle: list[str], haystack: list[str]) -> float:
 
 def verify_book(
     slug: str,
-    min_ratio: float = 0.90,
-    max_ratio: float = 1.08,
+    min_ratio: float | None = None,
+    max_ratio: float | None = None,
     edge_words: int = 30,
     min_edge_sim: float = 0.45,
+    translated: bool = False,
 ) -> int:
     raw_dir = CHUNKS_RAW_DIR / slug
     edited_dir = CHUNKS_EDITED_DIR / slug
@@ -68,6 +70,20 @@ def verify_book(
         print(f"[ERROR] No existe la carpeta: {edited_dir}")
         return 2
 
+    source_lang = "es"
+    meta_path = edited_dir / LANG_META_FILENAME
+    if meta_path.is_file():
+        saved = meta_path.read_text(encoding="utf-8").strip().lower()
+        if saved:
+            source_lang = saved
+
+    is_translated = translated or not source_lang.startswith("es")
+
+    if min_ratio is None:
+        min_ratio = 0.78 if is_translated else 0.90
+    if max_ratio is None:
+        max_ratio = 1.45 if is_translated else 1.08
+
     raw_map = get_part_map(raw_dir)
     edited_map = get_part_map(edited_dir)
 
@@ -78,7 +94,13 @@ def verify_book(
     all_nums = sorted(set(raw_map) | set(edited_map))
     issues: list[tuple[str, list[str], str]] = []
 
-    print(f"[VERIFICACIÓN] {slug}: revisando {len(all_nums)} parte(s)...")
+    if is_translated:
+        print(
+            f"[VERIFICACIÓN] {slug}: modo TRADUCCIÓN ({source_lang} -> es) | "
+            f"revisando {len(all_nums)} parte(s) | rango longitud {min_ratio * 100:.0f}%–{max_ratio * 100:.0f}%..."
+        )
+    else:
+        print(f"[VERIFICACIÓN] {slug}: revisando {len(all_nums)} parte(s)...")
 
     for num in all_nums:
         label = f"parte_{num:03d}.txt"
@@ -110,18 +132,20 @@ def verify_book(
         elif ratio > max_ratio:
             reasons.append(f"Longitud alta: {ratio * 100:.1f}% del original (máximo {max_ratio * 100:.0f}%).")
 
-        raw_words = extract_words(raw_text)
-        edited_words = extract_words(edited_text)
+        # En modo traducción no se compara similitud léxica de bordes porque el idioma cambió.
+        if not is_translated:
+            raw_words = extract_words(raw_text)
+            edited_words = extract_words(edited_text)
 
-        sample_n = min(edge_words, len(raw_words), len(edited_words))
-        if sample_n >= 8:
-            start_sim = best_window_similarity(edited_words[:sample_n], raw_words[: sample_n * 3])
-            end_sim = best_window_similarity(edited_words[-sample_n:], raw_words[-(sample_n * 3) :])
+            sample_n = min(edge_words, len(raw_words), len(edited_words))
+            if sample_n >= 8:
+                start_sim = best_window_similarity(edited_words[:sample_n], raw_words[: sample_n * 3])
+                end_sim = best_window_similarity(edited_words[-sample_n:], raw_words[-(sample_n * 3) :])
 
-            if start_sim < min_edge_sim:
-                reasons.append(f"Inicio distinto (similitud {start_sim * 100:.0f}%, mínimo {min_edge_sim * 100:.0f}%).")
-            if end_sim < min_edge_sim:
-                reasons.append(f"Final distinto (similitud {end_sim * 100:.0f}%, mínimo {min_edge_sim * 100:.0f}%).")
+                if start_sim < min_edge_sim:
+                    reasons.append(f"Inicio distinto (similitud {start_sim * 100:.0f}%, mínimo {min_edge_sim * 100:.0f}%).")
+                if end_sim < min_edge_sim:
+                    reasons.append(f"Final distinto (similitud {end_sim * 100:.0f}%, mínimo {min_edge_sim * 100:.0f}%).")
 
         if reasons:
             preview = (
@@ -152,10 +176,15 @@ def main() -> None:
         description="Verifica localmente chunks_raw/<slug>/ contra chunks_edited/<slug>/ sin usar la API."
     )
     parser.add_argument("slug", help="Slug del libro (ej: huasipungo--jorge-icaza).")
-    parser.add_argument("--min-ratio", type=float, default=0.90, help="Proporción mínima de longitud (por defecto 0.90).")
-    parser.add_argument("--max-ratio", type=float, default=1.08, help="Proporción máxima de longitud (por defecto 1.08).")
+    parser.add_argument("--min-ratio", type=float, default=None, help="Proporción mínima de longitud.")
+    parser.add_argument("--max-ratio", type=float, default=None, help="Proporción máxima de longitud.")
     parser.add_argument("--edge-words", type=int, default=30, help="Palabras a comparar al inicio y final.")
     parser.add_argument("--min-edge-sim", type=float, default=0.45, help="Similitud mínima en inicio/final (0.0 a 1.0).")
+    parser.add_argument(
+        "--translated",
+        action="store_true",
+        help="Fuerza el modo traducción (relaja longitudes y omite similitud léxica de bordes).",
+    )
     args = parser.parse_args()
 
     sys.exit(
@@ -165,6 +194,7 @@ def main() -> None:
             max_ratio=args.max_ratio,
             edge_words=args.edge_words,
             min_edge_sim=args.min_edge_sim,
+            translated=args.translated,
         )
     )
 

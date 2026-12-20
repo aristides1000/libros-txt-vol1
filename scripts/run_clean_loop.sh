@@ -19,6 +19,10 @@ MODEL="${2:-gemini-3.5-flash-lite}"
 DELAY="${3:-12}"
 RETRY_WAIT="${4:-60}"
 
+# Configuración de idioma origen ('auto', 'es', 'en', etc.)
+# Ejemplo: SOURCE_LANG=en scripts/run_clean_loop.sh
+SOURCE_LANG="${SOURCE_LANG:-auto}"
+
 # Configuración de OCR (puedes desactivarlo con: RUN_OCR=0 scripts/run_clean_loop.sh)
 RUN_OCR="${RUN_OCR:-1}"
 OCR_LANG="${OCR_LANG:-spa}"
@@ -120,7 +124,7 @@ process_slug() {
   mkdir -p "$edited_dir"
 
   echo ""
-  echo "=== [3/5] Iniciando limpieza IA para '${slug}' | modelo=${MODEL} | delay=${DELAY}s | reintento=${RETRY_WAIT}s ==="
+  echo "=== [3/5] Iniciando limpieza IA para '${slug}' | modelo=${MODEL} | idioma=${SOURCE_LANG} | delay=${DELAY}s | reintento=${RETRY_WAIT}s ==="
   echo "Presiona Ctrl+C para detenerlo en cualquier momento."
 
   while true; do
@@ -141,7 +145,7 @@ process_slug() {
 
     echo ""
     echo "--- Progreso: ${edited_count}/${raw_count} partes editadas. Ejecutando limpieza... ---"
-    "$PYTHON_BIN" scripts/clean_with_gemini_api.py "$slug" --model "$MODEL" --delay "$DELAY"
+    "$PYTHON_BIN" scripts/clean_with_gemini_api.py "$slug" --model "$MODEL" --delay "$DELAY" --source-lang "$SOURCE_LANG"
 
     edited_after=$(find "$edited_dir" -maxdepth 1 -type f -name 'parte_*.txt' | wc -l)
     if [ "$edited_after" -ge "$raw_count" ]; then
