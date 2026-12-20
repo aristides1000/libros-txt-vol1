@@ -102,6 +102,19 @@
     "size_kb": 328.4
   },
   {
+    "id": "intet--janne-teller--2010",
+    "title": "Intet",
+    "author": "Janne Teller",
+    "category": "General",
+    "language": "es",
+    "url": "https://aristides1000.github.io/libros-txt-vol1/books/intet--janne-teller--2010.txt",
+    "path": "books/intet--janne-teller--2010.txt",
+    "words": 29996,
+    "chars": 171174,
+    "size_kb": 172.3,
+    "year": "2010"
+  },
+  {
     "id": "las-48-leyes-del-poder--robert-greene--1998",
     "title": "Las 48 leyes del poder",
     "author": "Robert Greene",
