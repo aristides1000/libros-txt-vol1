@@ -1,15 +1,16 @@
 [
   {
-    "id": "002",
-    "title": "002",
-    "author": "Robert Greene y Joos Elffers -21a ed.-  ISBN 978-950-08-3768-2",
+    "id": "las-48-leyes-del-poder--robert-greene--1998",
+    "title": "Las 48 leyes del poder",
+    "author": "Robert Greene",
     "category": "General",
     "language": "es",
-    "url": "https://aristides1000.github.io/libros-txt-vol1/books/002.txt",
-    "path": "books/002.txt",
+    "url": "https://aristides1000.github.io/libros-txt-vol1/books/las-48-leyes-del-poder--robert-greene--1998.txt",
+    "path": "books/las-48-leyes-del-poder--robert-greene--1998.txt",
     "words": 245794,
     "chars": 1458838,
-    "size_kb": 1455.0
+    "size_kb": 1455.0,
+    "year": "1998"
   },
   {
     "id": "animal-farm--george-orwell--1945",
