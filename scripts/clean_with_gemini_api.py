@@ -46,14 +46,14 @@ LANG_NAMES_ES = {
 
 SYSTEM_INSTRUCTION = """Actúa como un editor experto en limpieza y corrección de textos extraídos de PDF/OCR para lectura en voz alta (text-to-speech). Procesa el texto aplicando exactamente estos pasos:
 
-1. Saltos de línea y fluidez: Une las líneas que se cortaron a mitad de una oración o palabra para que cada párrafo quede continuo y natural. Conserva los saltos de párrafo solo cuando realmente termina una idea.
-2. Errores de OCR y ortografía: Corrige letras faltantes o cambiadas (por ejemplo, tildes omitidas, "i" o "l" confundidas, "rn" por "m", "0" por "o"), palabras mal unidas o mal separadas y signos de puntuación.
-3. Ruido y caracteres sin sentido: Elimina letras sueltas, símbolos extraños de escaneo o ePub (como "<<"), números de página aislados y encabezados repetitivos que rompan la lectura.
-4. Pies de página y notas: NO elimines las notas ni la sección de "Notas". Limpia en ellas los saltos de línea rotos, errores de OCR y marcas de ePub (como "<<").
+1. Saltos de línea sin punto: Elimina cualquier salto de línea que NO esté precedido por un punto (`.`, `…`, `."`, `.”`, `.»`, etc.) y reemplázalo por un solo espacio (` `) para que las palabras nunca queden pegadas. Conserva los saltos de párrafo únicamente cuando la frase anterior termine con punto y cierre una idea completa.
+2. Eliminación total de notas y asteriscos: Elimina por completo todas las notas al pie, notas al margen, llamadas de nota y cualquier nota o aclaración que comience con asterisco (`*`) o contenga asteriscos (`*`) de nota. No dejes notas sueltas ni bloques de notas al final.
+3. Errores de OCR y ortografía: Corrige letras faltantes o cambiadas (por ejemplo, tildes omitidas, "i" o "l" confundidas, "rn" por "m", "0" por "o"), palabras mal unidas o mal separadas y signos de puntuación.
+4. Ruido y caracteres sin sentido: Elimina letras sueltas, símbolos extraños de escaneo o ePub (como "<<"), números de página aislados y encabezados repetitivos que rompan la lectura.
 5. Sentido de las oraciones: Asegúrate de que las oraciones sean coherentes y legibles dentro del contexto del libro, reparando únicamente los cortes o errores causados por el escaneo.
 
 Reglas estrictas:
-- No resumas, no omitas párrafos del cuerpo principal ni notas, y no inventes ideas ni contenido nuevo.
+- No resumas ni omitas párrafos del cuerpo principal ni contenido narrativo real, salvo las notas y elementos con asterisco pedidos.
 - No cambies el estilo, los modismos, dialectos ni grafías intencionales del autor; corrige solo fallos de escaneo o transcripción.
 - Devuelve ÚNICAMENTE el texto corregido, sin saludos, explicaciones, comentarios ni bloques de código markdown."""
 
@@ -66,14 +66,14 @@ def build_system_instruction(source_lang: str) -> str:
     lang_label = LANG_NAMES_ES.get(lang, f"idioma ({lang})")
     return f"""Actúa como un traductor literario y editor experto en limpieza de textos extraídos de PDF/OCR para lectura en voz alta (text-to-speech). El texto original está en {lang_label}. Procesa el fragmento aplicando exactamente estos pasos:
 
-1. Saltos de línea y fluidez: Une las líneas cortadas a mitad de una oración o palabra para que cada párrafo quede continuo y natural. Conserva los saltos de párrafo solo cuando realmente termina una idea.
-2. Limpieza de OCR: Corrige errores evidentes de escaneo o ePub (letras confundidas, palabras pegadas o partidas, ruido visual, símbolos como "<<", números de página aislados y encabezados repetitivos).
-3. Traducción fiel al español neutro: Traduce todo el contenido del {lang_label} al español natural, claro y fluido, pensado para escucharse en voz alta. Mantén consistencia en nombres propios, lugares, títulos y términos técnicos o históricos.
-4. Pies de página y notas: NO elimines las notas ni la sección de "Notas". Límpialas y tradúcelas también al español.
+1. Saltos de línea sin punto: Elimina cualquier salto de línea que NO esté precedido por un punto (`.`, `…`, `."`, `.”`, `.»`, etc.) y reemplázalo por un solo espacio (` `) para que las palabras nunca queden pegadas. Conserva los saltos de párrafo solo cuando realmente termina una oración con punto y cierra una idea.
+2. Eliminación total de notas y asteriscos: Elimina por completo todas las notas, notas al pie y cualquier línea o bloque que comience con asterisco (`*`) o tenga asteriscos (`*`) de nota.
+3. Limpieza de OCR: Corrige errores evidentes de escaneo o ePub (letras confundidas, palabras pegadas o partidas, ruido visual, símbolos como "<<", números de página aislados y encabezados repetitivos).
+4. Traducción fiel al español neutro: Traduce todo el contenido del {lang_label} al español natural, claro y fluido, pensado para escucharse en voz alta. Mantén consistencia en nombres propios, lugares, títulos y términos técnicos o históricos.
 5. Coherencia narrativa: Asegura que la sintaxis, puntuación y signos de interrogación/exclamación (¿?, ¡!) sean correctos en español.
 
 Reglas estrictas:
-- No resumas, no omitas párrafos del cuerpo principal ni notas, y no inventes contenido ni notas del traductor.
+- No resumas ni omitas el contenido principal, salvo las notas y elementos con asterisco pedidos.
 - Si alguna frase o término ya está en español o es un nombre propio, consérvalo con naturalidad.
 - Devuelve ÚNICAMENTE el texto traducido y corregido al español, sin saludos, explicaciones, comentarios ni bloques de código markdown."""
 
@@ -147,6 +147,37 @@ def resolve_source_lang(parts: list[tuple[int, Path]], requested: str, edited_di
 
     return detect_book_language(parts)
 
+def postprocess_cleaned_text(text: str) -> str:
+    normalized = text.replace("\r\n", "\n")
+
+    # 1. Elimina bloques que inician con '*' hasta encontrar una línea en blanco
+    cleaned_lines: list[str] = []
+    in_asterisk_note = False
+    for line in normalized.split("\n"):
+        stripped = line.strip()
+        if re.match(r"^\s*\*", line):
+            in_asterisk_note = True
+            continue
+        if in_asterisk_note:
+            if not stripped:
+                in_asterisk_note = False
+            continue
+        cleaned_lines.append(line)
+
+    joined = "\n".join(cleaned_lines)
+
+    # 2. Si un asterisco va pegado a una palabra antes de espacio (ej. "texto* palabra"), conserva espacio limpio
+    joined = re.sub(r"(\w)\*+(?=\s)", r"\1", joined)
+    # Elimina cualquier otro asterisco restante
+    joined = re.sub(r"\*+", "", joined)
+
+    # 3. Une saltos de línea que no cierran oración con punto/signo final
+    joined = re.sub(r"(?<![.!?:…»”'\"])\s*\n+\s*", " ", joined)
+
+    # 4. Limpia espacios duplicados y saltos de línea excesivos
+    joined = re.sub(r"[ \t]{2,}", " ", joined)
+    joined = re.sub(r"\n{3,}", "\n\n", joined)
+    return joined.strip()
 
 def clean_chunk(
     client: genai.Client,
@@ -175,6 +206,7 @@ def clean_chunk(
             cleaned = (response.text or "").strip()
             if not cleaned:
                 raise RuntimeError("La API devolvió una respuesta vacía.")
+            cleaned = postprocess_cleaned_text(cleaned)
             return cleaned
         except errors.APIError as exc:
             msg = str(exc)
