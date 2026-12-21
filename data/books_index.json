@@ -8,7 +8,7 @@
     "url": "https://aristides1000.github.io/libros-txt-vol1/books/animal-farm--george-orwell--1945.txt",
     "path": "books/animal-farm--george-orwell--1945.txt",
     "words": 28894,
-    "chars": 171600,
+    "chars": 171572,
     "size_kb": 172.1,
     "year": "1945"
   },
@@ -20,9 +20,9 @@
     "language": "es",
     "url": "https://aristides1000.github.io/libros-txt-vol1/books/el-amor-de-tu-vida--enriqueta-olivari--2016.txt",
     "path": "books/el-amor-de-tu-vida--enriqueta-olivari--2016.txt",
-    "words": 45856,
-    "chars": 266791,
-    "size_kb": 265.7,
+    "words": 45767,
+    "chars": 264835,
+    "size_kb": 263.8,
     "year": "2016"
   },
   {
@@ -33,9 +33,9 @@
     "language": "es",
     "url": "https://aristides1000.github.io/libros-txt-vol1/books/el-amor-de-tu-vida-compartida--enriqueta-olivari--2016.txt",
     "path": "books/el-amor-de-tu-vida-compartida--enriqueta-olivari--2016.txt",
-    "words": 25698,
-    "chars": 151338,
-    "size_kb": 150.3,
+    "words": 25678,
+    "chars": 151059,
+    "size_kb": 150.0,
     "year": "2016"
   },
   {
@@ -47,8 +47,8 @@
     "url": "https://aristides1000.github.io/libros-txt-vol1/books/el-brillo-de-las-luciernagas--paul-pen--2013.txt",
     "path": "books/el-brillo-de-las-luciernagas--paul-pen--2013.txt",
     "words": 92166,
-    "chars": 518072,
-    "size_kb": 530.8,
+    "chars": 518018,
+    "size_kb": 530.7,
     "year": "2013"
   },
   {
@@ -59,9 +59,9 @@
     "language": "es",
     "url": "https://aristides1000.github.io/libros-txt-vol1/books/escape-from-camp-14--blaine-harden--2012.txt",
     "path": "books/escape-from-camp-14--blaine-harden--2012.txt",
-    "words": 63286,
-    "chars": 375396,
-    "size_kb": 375.1,
+    "words": 63236,
+    "chars": 375071,
+    "size_kb": 374.8,
     "year": "2012"
   },
   {
@@ -73,8 +73,8 @@
     "url": "https://aristides1000.github.io/libros-txt-vol1/books/george-orwell-1984--2013.txt",
     "path": "books/george-orwell-1984--2013.txt",
     "words": 108224,
-    "chars": 639768,
-    "size_kb": 642.2
+    "chars": 639663,
+    "size_kb": 642.1
   },
   {
     "id": "guerra-y-paz--libro--1984",
@@ -85,8 +85,8 @@
     "url": "https://aristides1000.github.io/libros-txt-vol1/books/guerra-y-paz--libro--1984.txt",
     "path": "books/guerra-y-paz--libro--1984.txt",
     "words": 375252,
-    "chars": 2166711,
-    "size_kb": 2192.5,
+    "chars": 2166516,
+    "size_kb": 2192.3,
     "year": "1984"
   },
   {
@@ -98,7 +98,7 @@
     "url": "https://aristides1000.github.io/libros-txt-vol1/books/huasipungo--jorge-icaza.txt",
     "path": "books/huasipungo--jorge-icaza.txt",
     "words": 53755,
-    "chars": 321071,
+    "chars": 321037,
     "size_kb": 328.4
   },
   {
@@ -110,7 +110,7 @@
     "url": "https://aristides1000.github.io/libros-txt-vol1/books/intet--janne-teller--2010.txt",
     "path": "books/intet--janne-teller--2010.txt",
     "words": 29996,
-    "chars": 171174,
+    "chars": 171104,
     "size_kb": 172.3,
     "year": "2010"
   },
@@ -123,7 +123,7 @@
     "url": "https://aristides1000.github.io/libros-txt-vol1/books/la-culpa-es-de-la-vaca--jaime-lopera-gutierrez--2008.txt",
     "path": "books/la-culpa-es-de-la-vaca--jaime-lopera-gutierrez--2008.txt",
     "words": 29992,
-    "chars": 173758,
+    "chars": 173708,
     "size_kb": 175.0,
     "year": "2008"
   },
@@ -135,9 +135,9 @@
     "language": "es",
     "url": "https://aristides1000.github.io/libros-txt-vol1/books/las-48-leyes-del-poder--robert-greene--1998.txt",
     "path": "books/las-48-leyes-del-poder--robert-greene--1998.txt",
-    "words": 245794,
-    "chars": 1458838,
-    "size_kb": 1455.0,
+    "words": 245785,
+    "chars": 1457729,
+    "size_kb": 1453.9,
     "year": "1998"
   },
   {
@@ -149,8 +149,8 @@
     "url": "https://aristides1000.github.io/libros-txt-vol1/books/loving-what-is.txt",
     "path": "books/loving-what-is.txt",
     "words": 88165,
-    "chars": 514378,
-    "size_kb": 516.0
+    "chars": 514317,
+    "size_kb": 515.9
   },
   {
     "id": "the-laws-of-human-nature--robert-greene--2018",
@@ -161,8 +161,8 @@
     "url": "https://aristides1000.github.io/libros-txt-vol1/books/the-laws-of-human-nature--robert-greene--2018.txt",
     "path": "books/the-laws-of-human-nature--robert-greene--2018.txt",
     "words": 257235,
-    "chars": 1560770,
-    "size_kb": 1556.0
+    "chars": 1560477,
+    "size_kb": 1555.7
   },
   {
     "id": "tubes--andrew-blum--2012",
@@ -173,8 +173,8 @@
     "url": "https://aristides1000.github.io/libros-txt-vol1/books/tubes--andrew-blum--2012.txt",
     "path": "books/tubes--andrew-blum--2012.txt",
     "words": 91235,
-    "chars": 550776,
-    "size_kb": 551.4,
+    "chars": 550716,
+    "size_kb": 551.3,
     "year": "2012"
   }
 ]
