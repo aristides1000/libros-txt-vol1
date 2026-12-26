@@ -52,6 +52,19 @@
     "year": "2013"
   },
   {
+    "id": "el-principito--antoine-de-saint-exupery--1990",
+    "title": "El Principito",
+    "author": "Antoine de Saint-Exupéry",
+    "category": "General",
+    "language": "es",
+    "url": "https://aristides1000.github.io/libros-txt-vol1/books/el-principito--antoine-de-saint-exupery--1990.txt",
+    "path": "books/el-principito--antoine-de-saint-exupery--1990.txt",
+    "words": 13587,
+    "chars": 78378,
+    "size_kb": 80.1,
+    "year": "1990"
+  },
+  {
     "id": "escape-from-camp-14--blaine-harden--2012",
     "title": "Escape from Camp 14",
     "author": "Blaine Harden",
