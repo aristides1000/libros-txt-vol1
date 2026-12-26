@@ -103,6 +103,19 @@
     "year": "1984"
   },
   {
+    "id": "guia-del-autoestopista-galactico--douglas-adams--2013",
+    "title": "GUIA DEL AUTOESTOPISTA GALACTICO",
+    "author": "DOUGLAS ADAMS",
+    "category": "General",
+    "language": "es",
+    "url": "https://aristides1000.github.io/libros-txt-vol1/books/guia-del-autoestopista-galactico--douglas-adams--2013.txt",
+    "path": "books/guia-del-autoestopista-galactico--douglas-adams--2013.txt",
+    "words": 48539,
+    "chars": 287516,
+    "size_kb": 288.7,
+    "year": "2013"
+  },
+  {
     "id": "huasipungo--jorge-icaza",
     "title": "Huasipungo",
     "author": "Jorge Icaza",
