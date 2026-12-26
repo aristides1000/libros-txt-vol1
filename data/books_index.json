@@ -13,6 +13,19 @@
     "year": "1945"
   },
   {
+    "id": "el-alquimista--paulo-coelho--2016",
+    "title": "El alquimista",
+    "author": "Paulo Coelho",
+    "category": "General",
+    "language": "es",
+    "url": "https://aristides1000.github.io/libros-txt-vol1/books/el-alquimista--paulo-coelho--2016.txt",
+    "path": "books/el-alquimista--paulo-coelho--2016.txt",
+    "words": 38085,
+    "chars": 218436,
+    "size_kb": 220.1,
+    "year": "2016"
+  },
+  {
     "id": "el-amor-de-tu-vida--enriqueta-olivari--2016",
     "title": "El amor de tu vida",
     "author": "Enriqueta Olivari",
