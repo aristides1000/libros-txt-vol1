@@ -192,6 +192,19 @@
     "size_kb": 515.9
   },
   {
+    "id": "letranger--albert-camus--1942",
+    "title": "L’étranger",
+    "author": "Albert Camus",
+    "category": "General",
+    "language": "es",
+    "url": "https://aristides1000.github.io/libros-txt-vol1/books/letranger--albert-camus--1942.txt",
+    "path": "books/letranger--albert-camus--1942.txt",
+    "words": 29006,
+    "chars": 163655,
+    "size_kb": 164.3,
+    "year": "1942"
+  },
+  {
     "id": "of-mice-and-men--john-steinbeck--1937",
     "title": "Of Mice and Men",
     "author": "John Steinbeck",
