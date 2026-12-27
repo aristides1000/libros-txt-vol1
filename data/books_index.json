@@ -205,6 +205,19 @@
     "year": "1937"
   },
   {
+    "id": "siddhartha--hermann-hesse--1922",
+    "title": "Siddhartha",
+    "author": "Hermann Hesse",
+    "category": "General",
+    "language": "es",
+    "url": "https://aristides1000.github.io/libros-txt-vol1/books/siddhartha--hermann-hesse--1922.txt",
+    "path": "books/siddhartha--hermann-hesse--1922.txt",
+    "words": 34569,
+    "chars": 198688,
+    "size_kb": 199.8,
+    "year": "1922"
+  },
+  {
     "id": "the-laws-of-human-nature--robert-greene--2018",
     "title": "The Laws of Human Nature",
     "author": "Robert Greene",
