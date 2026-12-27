@@ -192,6 +192,19 @@
     "size_kb": 515.9
   },
   {
+    "id": "of-mice-and-men--john-steinbeck--1937",
+    "title": "Of Mice and Men",
+    "author": "John Steinbeck",
+    "category": "General",
+    "language": "es",
+    "url": "https://aristides1000.github.io/libros-txt-vol1/books/of-mice-and-men--john-steinbeck--1937.txt",
+    "path": "books/of-mice-and-men--john-steinbeck--1937.txt",
+    "words": 29672,
+    "chars": 166173,
+    "size_kb": 170.1,
+    "year": "1937"
+  },
+  {
     "id": "the-laws-of-human-nature--robert-greene--2018",
     "title": "The Laws of Human Nature",
     "author": "Robert Greene",
