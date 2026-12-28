@@ -269,6 +269,19 @@
     "size_kb": 1555.7
   },
   {
+    "id": "the-old-man-and-the-sea--ernest-hemingway--1952",
+    "title": "The Old Man and the Sea",
+    "author": "Ernest Hemingway",
+    "category": "General",
+    "language": "es",
+    "url": "https://aristides1000.github.io/libros-txt-vol1/books/the-old-man-and-the-sea--ernest-hemingway--1952.txt",
+    "path": "books/the-old-man-and-the-sea--ernest-hemingway--1952.txt",
+    "words": 25270,
+    "chars": 138339,
+    "size_kb": 140.3,
+    "year": "1952"
+  },
+  {
     "id": "tubes--andrew-blum--2012",
     "title": "Tubes",
     "author": "Andrew Blum",
