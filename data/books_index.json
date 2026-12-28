@@ -26,6 +26,19 @@
     "year": "1980"
   },
   {
+    "id": "die-verwandlung--franz-kafka--1915",
+    "title": "Die Verwandlung",
+    "author": "Franz Kafka",
+    "category": "General",
+    "language": "es",
+    "url": "https://aristides1000.github.io/libros-txt-vol1/books/die-verwandlung--franz-kafka--1915.txt",
+    "path": "books/die-verwandlung--franz-kafka--1915.txt",
+    "words": 18352,
+    "chars": 107114,
+    "size_kb": 107.4,
+    "year": "1915"
+  },
+  {
     "id": "el-alquimista--paulo-coelho--2016",
     "title": "El alquimista",
     "author": "Paulo Coelho",
