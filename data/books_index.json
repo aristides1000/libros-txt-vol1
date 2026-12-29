@@ -270,6 +270,19 @@
     "year": "1922"
   },
   {
+    "id": "the-great-gatsby--f-scott-fitzgerald--1920",
+    "title": "The Great Gatsby",
+    "author": "F. Scott Fitzgerald",
+    "category": "General",
+    "language": "es",
+    "url": "https://aristides1000.github.io/libros-txt-vol1/books/the-great-gatsby--f-scott-fitzgerald--1920.txt",
+    "path": "books/the-great-gatsby--f-scott-fitzgerald--1920.txt",
+    "words": 50652,
+    "chars": 288025,
+    "size_kb": 289.5,
+    "year": "1920"
+  },
+  {
     "id": "the-laws-of-human-nature--robert-greene--2018",
     "title": "The Laws of Human Nature",
     "author": "Robert Greene",
