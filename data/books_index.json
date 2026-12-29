@@ -26,6 +26,19 @@
     "year": "1945"
   },
   {
+    "id": "candide--voltaire--1746",
+    "title": "Candide",
+    "author": "Voltaire",
+    "category": "General",
+    "language": "es",
+    "url": "https://aristides1000.github.io/libros-txt-vol1/books/candide--voltaire--1746.txt",
+    "path": "books/candide--voltaire--1746.txt",
+    "words": 30983,
+    "chars": 179398,
+    "size_kb": 181.5,
+    "year": "1746"
+  },
+  {
     "id": "cronica-de-una-muerte-anunciada--gabriel-garcia-marquez--1980",
     "title": "Crónica de una muerte anunciada",
     "author": "Gabriel García Márquez",
