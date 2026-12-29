@@ -1,5 +1,18 @@
 [
   {
+    "id": "and-then-there-were-none--agatha-christie--1939",
+    "title": "And Then There Were None",
+    "author": "Agatha Christie",
+    "category": "General",
+    "language": "es",
+    "url": "https://aristides1000.github.io/libros-txt-vol1/books/and-then-there-were-none--agatha-christie--1939.txt",
+    "path": "books/and-then-there-were-none--agatha-christie--1939.txt",
+    "words": 23595,
+    "chars": 141214,
+    "size_kb": 141.4,
+    "year": "1939"
+  },
+  {
     "id": "animal-farm--george-orwell--1945",
     "title": "Animal Farm",
     "author": "George Orwell",
